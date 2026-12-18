@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContactHub</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --indigo:#5b5bf0; --bg:#f5f6fa; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+          --blue:#3b82f6; --orange:#f97316; --red:#ef4444; --green:#10b981; }
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  /* header */
+  .topbar { background:#fff; box-shadow:0 2px 8px rgba(17,24,39,.06); padding:14px 0; }
+  .logo-box { width:56px; height:56px; border-radius:14px; background:var(--indigo); color:#fff;
+              display:grid; place-items:center; font-size:1.6rem; }
+  .brand { font-size:1.7rem; font-weight:800; line-height:1.1; letter-spacing:-.5px; }
+  .brand span { color:var(--indigo); }
+  .tagline { color:var(--muted); font-size:.9rem; }
+  .btn-add { background:var(--indigo); color:#fff; font-weight:600; border:0; border-radius:10px; padding:.75rem 1.4rem; }
+  .btn-add:hover { background:#4949d6; color:#fff; }
+  .icon-link { background:none; border:0; font-size:1.3rem; color:var(--ink); }
+  .me { width:44px; height:44px; border-radius:50%; background:var(--indigo); color:#fff; font-weight:600;
+        display:grid; place-items:center; border:3px solid #dcdcfb; }
+  /* cards */
+  .box { background:#fff; border-radius:18px; box-shadow:0 2px 10px rgba(17,24,39,.06); }
+  .stat { padding:22px 26px; display:flex; align-items:center; gap:18px; }
+  .stat .ic { width:64px; height:64px; border-radius:14px; color:#fff; display:grid; place-items:center; font-size:1.7rem; }
+  .stat .lb { color:var(--muted); font-size:.8rem; letter-spacing:.08em; font-weight:500; }
+  .stat .num { font-size:2rem; font-weight:800; line-height:1.2; }
+  h2.title { font-weight:800; font-size:2rem; margin:0; }
+  .sub { color:var(--muted); }
+  .search { position:relative; }
+  .search i { position:absolute; left:18px; top:50%; transform:translateY(-50%); color:#6b7280; }
+  .search input { height:52px; border-radius:12px; border:1px solid var(--line); padding-left:48px; background:#fff; }
+  .form-control:focus { border-color:var(--indigo); box-shadow:0 0 0 .2rem rgba(91,91,240,.2); }
+  /* contact card */
+  .ccard { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; height:100%; }
+  .av { width:56px; height:56px; border-radius:14px; color:#fff; font-weight:800; font-size:1.2rem;
+        display:grid; place-items:center; position:relative; flex-shrink:0; }
+  .av.sm { width:48px; height:48px; font-size:1rem; }
+  .badge-dot { position:absolute; right:-8px; width:22px; height:22px; border-radius:50%; color:#fff; font-size:.65rem;
+               display:grid; place-items:center; border:2px solid #fff; }
+  .badge-dot.star { top:-8px; background:#eab308; }
+  .badge-dot.heart { top:16px; background:var(--red); }
+  .cname { font-weight:700; font-size:1.1rem; }
+  .cdet { color:var(--muted); font-size:.88rem; word-break:break-all; }
+  .cact { display:flex; gap:6px; margin-top:14px; flex-wrap:wrap; }
+  .cact .btn { width:36px; height:36px; padding:0; display:grid; place-items:center; border-radius:10px; border:1px solid var(--line); background:#fff; }
+  .cact .btn:hover { background:#f3f4f6; }
+  .on-star { color:#eab308; } .on-heart { color:var(--red); }
+  /* sidebar */
+  .side { padding:22px; }
+  .side .ico { width:48px; height:48px; border-radius:12px; color:#fff; display:grid; place-items:center; font-size:1.4rem; }
+  .mini { display:flex; align-items:center; gap:14px; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:10px; }
+  .mini .n { font-weight:700; } .mini .p { color:var(--muted); font-size:.9rem; }
+  .callbtn { margin-left:auto; width:44px; height:44px; border-radius:50%; background:#d1fae5; color:var(--green);
+             display:grid; place-items:center; text-decoration:none; font-size:1.1rem; }
+  .callbtn.red { background:#fee2e2; color:var(--red); }
+  .empty { text-align:center; color:var(--muted); padding:36px 0; }
+  .empty i { font-size:2.2rem; display:block; margin-bottom:6px; }
+  @media (max-width:576px){ .tagline{display:none} .brand{font-size:1.3rem} .btn-add span{display:none} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="logo-box"><i class="bi bi-person-vcard-fill"></i></div>
+      <div>
+        <div class="brand">Contact<span>Hub</span></div>
+        <div class="tagline">Smart Contact Manager</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn-add" id="addBtn"><i class="bi bi-plus-lg"></i> <span>Add Contact</span></button>
+      <button class="icon-link" id="bell" aria-label="Notifications"><i class="bi bi-bell-fill"></i></button>
+      <button class="icon-link" id="gear" aria-label="Settings"><i class="bi bi-gear-fill"></i></button>
+      <div class="me">US</div>
+    </div>
+  </div>
+</header>
+
+<main class="container py-4">
+  <div class="row g-4 mb-5">
+    <div class="col-md-4"><div class="box stat"><div class="ic" style="background:var(--blue)"><i class="bi bi-people-fill"></i></div>
+      <div><div class="lb">TOTAL</div><div class="num" id="sTotal">0</div></div></div></div>
+    <div class="col-md-4"><div class="box stat"><div class="ic" style="background:var(--orange)"><i class="bi bi-star-fill"></i></div>
+      <div><div class="lb">FAVORITES</div><div class="num" id="sFav">0</div></div></div></div>
+    <div class="col-md-4"><div class="box stat"><div class="ic" style="background:var(--red)"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div><div class="lb">EMERGENCY</div><div class="num" id="sEmg">0</div></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <section class="col-lg-8">
+      <h2 class="title">All Contacts</h2>
+      <p class="sub mb-3" id="subtitle"></p>
+      <div class="search mb-4">
+        <i class="bi bi-search"></i>
+        <input id="search" class="form-control" placeholder="Search contacts...">
+      </div>
+      <div class="row g-3" id="list"></div>
+    </section>
+
+    <aside class="col-lg-4">
+      <div class="box side mb-4">
+        <div class="d-flex align-items-center gap-3"><div class="ico" style="background:var(--orange)"><i class="bi bi-star-fill"></i></div>
+          <h4 class="m-0 fw-bold">Favorites</h4></div>
+        <p class="sub mt-3 mb-0">Quick access to starred contacts</p>
+        <div id="favList"></div>
+      </div>
+      <div class="box side">
+        <div class="d-flex align-items-center gap-3"><div class="ico" style="background:var(--red)"><i class="bi bi-heart-pulse-fill"></i></div>
+          <h4 class="m-0 fw-bold">Emergency</h4></div>
+        <p class="sub mt-3 mb-0">Important contacts for urgent situations</p>
+        <div id="emgList"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- Add / Edit modal -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="form" novalidate style="border-radius:18px">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold" id="modalTitle">Add Contact</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="name">Name</label>
+          <input id="name" class="form-control" autocomplete="off">
+          <div class="invalid-feedback">Enter a name with at least 2 letters.</div></div>
+        <div class="mb-3"><label class="form-label" for="phone">Phone</label>
+          <input id="phone" class="form-control" inputmode="tel" placeholder="01012345678" autocomplete="off">
+          <div class="invalid-feedback" id="phoneErr"></div></div>
+        <div class="mb-3"><label class="form-label" for="email">Email</label>
+          <input id="email" type="email" class="form-control" placeholder="name@example.com" autocomplete="off">
+          <div class="invalid-feedback">Enter a valid email like name@example.com.</div></div>
+        <div class="d-flex gap-4">
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="favCheck">
+            <label class="form-check-label" for="favCheck">Favorite</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="emgCheck">
+            <label class="form-check-label" for="emgCheck">Emergency</label></div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn-add" id="saveBtn">Save Contact</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+<script>
+  const KEY = 'contactHub.contacts';
+  let contacts = JSON.parse(localStorage.getItem(KEY)) || [];
+  let query = '', editingId = null;
+
+  const $ = id => document.getElementById(id);
+  const modal = new bootstrap.Modal($('contactModal'));
+  const save = () => localStorage.setItem(KEY, JSON.stringify(contacts));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const colors = ['#dc3545','#0d6efd','#6f42c1','#f97316','#10b981','#0891b2','#db2777','#4f46e5'];
+  const colorFor = n => colors[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
+  const initials = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const toast = (icon, title) => Swal.fire({ toast:true, position:'top-end', icon, title, showConfirmButton:false, timer:1800 });
+
+  const avatar = (c, small) => `<div class="av ${small ? 'sm' : ''}" style="background:${colorFor(c.name)}">${esc(initials(c.name))}
+      ${!small && c.fav ? '<span class="badge-dot star"><i class="bi bi-star-fill"></i></span>' : ''}
+      ${!small && c.emergency ? '<span class="badge-dot heart"><i class="bi bi-heart-fill"></i></span>' : ''}</div>`;
+
+  const mini = (c, red) => `<div class="mini">${avatar(c, true)}
+      <div style="min-width:0"><div class="n">${esc(c.name)}</div><div class="p">${esc(c.phone)}</div></div>
+      <a class="callbtn ${red ? 'red' : ''}" href="tel:${esc(c.phone)}" title="Call"><i class="bi bi-telephone-fill"></i></a></div>`;
+
+  function render() {
+    const q = query.trim().toLowerCase();
+    const sorted = [...contacts].sort((a, b) => a.name.localeCompare(b.name));
+    const shown = sorted.filter(c => !q || c.name.toLowerCase().includes(q) ||
+                                      c.phone.includes(q) || c.email.toLowerCase().includes(q));
+    const favs = sorted.filter(c => c.fav), emgs = sorted.filter(c => c.emergency);
+
+    $('sTotal').textContent = contacts.length;
+    $('sFav').textContent = favs.length;
+    $('sEmg').textContent = emgs.length;
+    $('subtitle').textContent = `Manage and organize your ${contacts.length} contact${contacts.length === 1 ? '' : 's'}`;
+
+    $('list').innerHTML = shown.length ? shown.map(c => `
+      <div class="col-md-6"><div class="ccard">
+        <div class="d-flex align-items-center gap-3">${avatar(c)}
+          <div style="min-width:0"><div class="cname">${esc(c.name)}</div>
+            <div class="cdet"><i class="bi bi-telephone"></i> ${esc(c.phone)}</div>
+            <div class="cdet"><i class="bi bi-envelope"></i> ${esc(c.email)}</div></div></div>
+        <div class="cact">
+          <a class="btn text-success" href="tel:${esc(c.phone)}" title="Call"><i class="bi bi-telephone-fill"></i></a>
+          <a class="btn text-primary" href="mailto:${esc(c.email)}" title="Send email"><i class="bi bi-envelope-fill"></i></a>
+          <button class="btn ${c.fav ? 'on-star' : ''}" data-act="fav" data-id="${c.id}" title="Favorite"><i class="bi bi-star${c.fav ? '-fill' : ''}"></i></button>
+          <button class="btn ${c.emergency ? 'on-heart' : ''}" data-act="emg" data-id="${c.id}" title="Emergency"><i class="bi bi-heart${c.emergency ? '-fill' : ''}"></i></button>
+          <button class="btn" data-act="edit" data-id="${c.id}" title="Edit"><i class="bi bi-pencil-fill"></i></button>
+          <button class="btn text-danger" data-act="del" data-id="${c.id}" title="Delete"><i class="bi bi-trash-fill"></i></button>
+        </div></div></div>`).join('')
+      : `<div class="empty"><i class="bi bi-person-x"></i>${contacts.length ? 'No contacts match your search.' : 'No contacts yet. Click “Add Contact” to create the first one.'}</div>`;
+
+    $('favList').innerHTML = favs.length ? favs.map(c => mini(c)).join('') : '<div class="empty py-3">No favorites yet.</div>';
+    $('emgList').innerHTML = emgs.length ? emgs.map(c => mini(c, true)).join('') : '<div class="empty py-3">No emergency contacts yet.</div>';
+  }
+
+  // ---------- Validation ----------
+  const rules = {
+    name:  v => v.trim().length >= 2,
+    phone: v => /^\+?\d{10,15}$/.test(v.replace(/[\s-]/g, '')),
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+  };
+  function validate() {
+    let ok = true;
+    for (const f of Object.keys(rules)) {
+      const valid = rules[f]($(f).value);
+      $(f).classList.toggle('is-invalid', !valid);
+      if (!valid) ok = false;
+    }
+    $('phoneErr').textContent = 'Enter a valid phone number (10–15 digits).';
+    const phone = $('phone').value.replace(/[\s-]/g, '');
+    if (rules.phone($('phone').value) && contacts.some(c => c.id !== editingId && c.phone.replace(/[\s-]/g, '') === phone)) {
+      $('phoneErr').textContent = 'This phone number already exists.';
+      $('phone').classList.add('is-invalid');
+      ok = false;
+    }
+    return ok;
+  }
+
+  // ---------- Modal ----------
+  function openModal(c) {
+    editingId = c ? c.id : null;
+    $('modalTitle').textContent = c ? 'Edit Contact' : 'Add Contact';
+    $('saveBtn').textContent = c ? 'Update Contact' : 'Save Contact';
+    $('name').value = c ? c.name : '';
+    $('phone').value = c ? c.phone : '';
+    $('email').value = c ? c.email : '';
+    $('favCheck').checked = c ? !!c.fav : false;
+    $('emgCheck').checked = c ? !!c.emergency : false;
+    ['name','phone','email'].forEach(f => $(f).classList.remove('is-invalid'));
+    modal.show();
+  }
+  $('contactModal').addEventListener('shown.bs.modal', () => $('name').focus());
+  $('addBtn').onclick = () => openModal(null);
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validate()) return;
+    const data = { name:$('name').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
+                   fav:$('favCheck').checked, emergency:$('emgCheck').checked };
+    if (editingId) {
+      contacts = contacts.map(c => c.id === editingId ? { ...c, ...data } : c);
+      toast('success', 'Contact updated');
+    } else {
+      contacts.push({ id: Date.now(), ...data });
+      toast('success', 'Contact added');
+    }
+    save(); render(); modal.hide();
+  });
+
+  // ---------- Card actions ----------
+  $('list').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    const c = contacts.find(x => x.id === id);
+    const act = btn.dataset.act;
+    if (act === 'edit') return openModal(c);
+    if (act === 'fav') { c.fav = !c.fav; save(); render(); return toast('success', c.fav ? 'Added to favorites' : 'Removed from favorites'); }
+    if (act === 'emg') { c.emergency = !c.emergency; save(); render(); return toast('success', c.emergency ? 'Added to emergency' : 'Removed from emergency'); }
+    if (act === 'del') {
+      const r = await Swal.fire({
+        title: 'Are you sure?', text: `Do you really want to delete ${c.name}?`,
+        icon: 'warning', showCancelButton: true,
+        confirmButtonColor: '#ef4444', confirmButtonText: 'Yes, delete', cancelButtonText: 'Cancel'
+      });
+      if (r.isConfirmed) { contacts = contacts.filter(x => x.id !== id); save(); render(); toast('success', 'Contact deleted'); }
+    }
+  });
+
+  $('search').addEventListener('input', e => { query = e.target.value; render(); });
+  $('bell').onclick = () => toast('info', 'No new notifications');
+  $('gear').onclick = () => toast('info', 'Settings are not available yet');
+
+  render();
+</script>
+</body>
+</html>
